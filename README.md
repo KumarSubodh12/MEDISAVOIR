@@ -121,6 +121,7 @@ The PostgreSQL integration test runs when `MEDISAVOIR_TEST_DATABASE_URL` points
 to a disposable PostgreSQL database. It creates and removes its own test schema.
 Without that variable, the test is skipped. GitHub Actions runs it with a
 PostgreSQL service.
+The workflow also builds the Compose stack and checks the web API and briefing worker.
 
 ## Architecture
 

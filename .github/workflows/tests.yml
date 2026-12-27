@@ -34,3 +34,23 @@ jobs:
         working-directory: frontend
       - run: npm run build
         working-directory: frontend
+
+  compose:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker compose up --build -d --wait --wait-timeout 180
+      - run: |
+          curl --fail --retry 10 --retry-connrefused --retry-delay 2 http://localhost:3000/api/workspace > /dev/null
+          docker compose exec -T worker celery -A backend.jobs:app call backend.jobs.create_daily_briefing
+          for attempt in $(seq 1 30); do
+            if curl --fail --silent http://localhost:3000/api/briefings/latest | python -c 'import json,sys; sys.exit(0 if json.load(sys.stdin).get("briefing") else 1)'; then
+              exit 0
+            fi
+            sleep 2
+          done
+          exit 1
+      - if: failure()
+        run: docker compose logs
+      - if: always()
+        run: docker compose down -v
