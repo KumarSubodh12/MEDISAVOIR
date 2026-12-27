@@ -54,3 +54,18 @@ jobs:
         run: docker compose logs
       - if: always()
         run: docker compose down -v
+
+  free-demo:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -f Dockerfile.render -t medisavoir-demo .
+      - run: |
+          docker run -d --name medisavoir-demo -p 10000:10000 -e PORT=10000 -e MEDISAVOIR_INLINE_BRIEFINGS=1 medisavoir-demo
+          curl --fail --retry 30 --retry-connrefused --retry-delay 2 http://localhost:10000/api/workspace > /dev/null
+          docker exec medisavoir-demo python -c 'from backend.jobs import save_daily_briefing; save_daily_briefing()'
+          curl --fail http://localhost:10000/api/briefings/latest | python -c 'import json,sys; assert json.load(sys.stdin)["briefing"]'
+      - if: failure()
+        run: docker logs medisavoir-demo || true
+      - if: always()
+        run: docker rm -f medisavoir-demo || true

@@ -1,0 +1,13 @@
+services:
+  - type: web
+    name: medisavoir-demo
+    runtime: docker
+    plan: free
+    region: singapore
+    dockerfilePath: ./Dockerfile.render
+    healthCheckPath: /
+    envVars:
+      - key: MEDISAVOIR_INLINE_BRIEFINGS
+        value: "1"
+      - key: MEDISAVOIR_SEED_DEMO
+        value: "1"

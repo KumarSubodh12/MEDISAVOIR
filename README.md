@@ -44,6 +44,19 @@ The current build is a development prototype using SQLite and seeded demonstrati
 
 ## Run locally
 
+### Free Render demo
+
+The repository includes `render.yaml` and `Dockerfile.render` for one free Render
+web service. It runs the web app and API together with seeded SQLite demo data.
+The filesystem is ephemeral, so changes can be lost when the instance restarts
+or sleeps. The daily briefing runs after 06:00 Asia/Kolkata when the instance is
+awake and catches up on wake. It is not an always-on scheduler. Do not enter
+patient or other sensitive data. The PostgreSQL/Celery Compose setup below is
+available for persistent local deployments.
+
+Render free web services can spin down after inactivity. See the
+[Render free instance limits](https://render.com/docs/free).
+
 ### Docker Compose
 
 From the repository root, run `docker compose up --build -d`. Open

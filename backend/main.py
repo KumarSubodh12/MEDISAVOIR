@@ -2,6 +2,11 @@ from contextlib import asynccontextmanager
 from datetime import date, timedelta
 import os
 import json
+import asyncio
+import logging
+from contextlib import suppress
+from datetime import datetime
+from zoneinfo import ZoneInfo
 from fastapi import FastAPI, HTTPException
 from fastapi.responses import Response
 from pydantic import BaseModel, Field
@@ -18,7 +23,31 @@ async def lifespan(app):
     initialize()
     if fresh or os.environ.get("MEDISAVOIR_SEED_DEMO") == "1":
         seed()
-    yield
+    scheduler = None
+    if os.environ.get("MEDISAVOIR_INLINE_BRIEFINGS") == "1":
+        scheduler = asyncio.create_task(inline_briefings())
+    try:
+        yield
+    finally:
+        if scheduler:
+            scheduler.cancel()
+            with suppress(asyncio.CancelledError):
+                await scheduler
+
+
+async def inline_briefings():
+    """Catch up daily while the free demo instance is awake."""
+    from .jobs import save_daily_briefing
+    last_day = None
+    while True:
+        now = datetime.now(ZoneInfo("Asia/Kolkata"))
+        if now.hour >= 6 and now.date() != last_day:
+            try:
+                await asyncio.to_thread(save_daily_briefing, now.date())
+                last_day = now.date()
+            except Exception:
+                logging.exception("Unable to generate the demo briefing")
+        await asyncio.sleep(60)
 
 
 app = FastAPI(title="MÉDISAVOIR Inventory API", version="0.1.0", lifespan=lifespan)
