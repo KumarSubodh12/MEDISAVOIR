@@ -144,11 +144,6 @@
 - Added a Celery/Redis daily briefing job, stored results and a Decision Lab view.
 - Added Docker Compose services and a GitHub Actions workflow with a PostgreSQL integration test.
 - Verified 12 backend tests, 7 frontend tests, TypeScript, the production build and Compose YAML parsing. The PostgreSQL integration test was skipped locally because no test database was available. Docker was not installed locally.
-
-### Complete demand history
-- Separated the 28-day analysis history from the 100-row activity list.
-- Updated Decision Lab demand rates to use the complete analysis history.
-- Verified 11 backend tests, 7 frontend tests, TypeScript and the production build. TestClient and Node emitted deprecation and module-type warnings respectively.
 - The GitHub Actions PostgreSQL integration run passed. Added a Compose smoke test to build the stack, request the web API and generate a scheduled briefing.
 - The Compose smoke test and PostgreSQL integration both passed in [GitHub Actions](https://github.com/KumarSubodh12/MEDISAVOIR/actions/runs/52096776807).
 
@@ -156,9 +151,4 @@
 - Added a single-container Render deployment with an ephemeral SQLite demo and catch-up briefings while awake.
 - Added a free-demo container smoke test to GitHub Actions.
 - Local verification passed 12 backend tests. The PostgreSQL test was skipped locally.
-
-### Complete demand history
-- Separated the 28-day analysis history from the 100-row activity list.
-- Updated Decision Lab demand rates to use the complete analysis history.
-- Verified 11 backend tests, 7 frontend tests, TypeScript and the production build. TestClient and Node emitted deprecation and module-type warnings respectively.
 - Published the free Render demo at https://medisavoir-demo.onrender.com/ and verified the homepage and workspace API returned successfully.

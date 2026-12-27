@@ -173,10 +173,10 @@ The frontend proxies API requests to the local service on port 8000. The anatomi
 2. Extend procurement workflows and inventory reporting.
 3. Improve per-medicine forecast evaluation and refine supplier lead-time estimates.
 4. Expand accessibility and automated browser tests.
-5. Prepare public hosting and operational deployment documentation.
+5. Prepare production hosting and operational deployment documentation.
 
 PostgreSQL, Redis, Celery and Docker Compose are available for local deployment.
-Cloud hosting remains a future step.
+The public Render demo uses an ephemeral SQLite database. Production hosting remains a future step.
 
 ## Daily progress
 
