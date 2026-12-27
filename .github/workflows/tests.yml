@@ -1,0 +1,36 @@
+name: Project tests
+on: [push, pull_request]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_DB: medisavoir_test
+          POSTGRES_USER: medisavoir
+          POSTGRES_PASSWORD: test_local
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U medisavoir -d medisavoir_test"
+          --health-interval 5s --health-timeout 5s --health-retries 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: python -m pip install -r backend/requirements.txt
+      - run: python -m pytest backend -q
+        env:
+          MEDISAVOIR_TEST_DATABASE_URL: postgresql://medisavoir:test_local@localhost:5432/medisavoir_test
+      - run: npm ci
+        working-directory: frontend
+      - run: npm run typecheck
+        working-directory: frontend
+      - run: node --experimental-strip-types --test tests/decision-engine.test.mjs tests/heart-effects.test.mjs
+        working-directory: frontend
+      - run: npm run build
+        working-directory: frontend

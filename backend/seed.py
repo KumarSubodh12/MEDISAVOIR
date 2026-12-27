@@ -41,7 +41,7 @@ def seed(path=DB_PATH):
             db.execute("INSERT INTO movements(batch_id,kind,quantity,occurred) VALUES(?,?,?,?)",
                        (i, "in", qty, (today-timedelta(days=i)).isoformat()))
         db.execute("INSERT INTO orders(supplier_id,medicine_id,quantity,status,created) VALUES(1,3,100,'Pending',?)", (today.isoformat(),))
-        db.execute("INSERT OR REPLACE INTO settings(key,value) VALUES('demo','true')")
+        db.execute("INSERT INTO settings(key,value) VALUES('demo','true') ON CONFLICT(key) DO UPDATE SET value=excluded.value")
     return True
 
 

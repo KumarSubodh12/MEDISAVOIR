@@ -138,3 +138,14 @@
 - Separated the 28-day analysis history from the 100-row activity list.
 - Updated Decision Lab demand rates to use the complete analysis history.
 - Verified 11 backend tests, 7 frontend tests, TypeScript and the production build. TestClient and Node emitted deprecation and module-type warnings respectively.
+
+### PostgreSQL and scheduled deployment
+- Added PostgreSQL support alongside SQLite and preserved the local development workflow.
+- Added a Celery/Redis daily briefing job, stored results and a Decision Lab view.
+- Added Docker Compose services and a GitHub Actions workflow with a PostgreSQL integration test.
+- Verified 12 backend tests, 7 frontend tests, TypeScript, the production build and Compose YAML parsing. The PostgreSQL integration test was skipped locally because no test database was available. Docker was not installed locally.
+
+### Complete demand history
+- Separated the 28-day analysis history from the 100-row activity list.
+- Updated Decision Lab demand rates to use the complete analysis history.
+- Verified 11 backend tests, 7 frontend tests, TypeScript and the production build. TestClient and Node emitted deprecation and module-type warnings respectively.

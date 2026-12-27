@@ -44,6 +44,29 @@ The current build is a development prototype using SQLite and seeded demonstrati
 
 ## Run locally
 
+### Docker Compose
+
+From the repository root, run `docker compose up --build -d`. Open
+http://localhost:3000 and the API documentation at http://localhost:8000/docs.
+The stack includes PostgreSQL, Redis, the API, the web app, a Celery worker and
+Celery Beat. Beat schedules an inventory briefing at 06:00 Asia/Kolkata each day.
+View the latest result under **Decision Lab → Daily briefing**. To generate one
+immediately, run `docker compose exec worker celery -A backend.jobs:app call backend.jobs.create_daily_briefing`.
+Use `docker compose logs worker beat` to view job activity and `docker compose down`
+to stop services. The PostgreSQL volume persists across restarts.
+
+Compose seeds demonstration data on an empty database by default. Set
+`MEDISAVOIR_SEED_DEMO=0` before starting for an empty workspace. Set
+`POSTGRES_PASSWORD` to override the local demonstration password. Use a simple
+URL-compatible value for this Compose setup. `MEDISAVOIR_DATABASE_URL` selects
+PostgreSQL for other installations and `MEDISAVOIR_REDIS_URL` selects the broker.
+Existing SQLite data is not automatically copied to PostgreSQL.
+
+The Compose setup is a local demonstration deployment. Public hosting, operational
+monitoring and a production healthcare deployment remain outside this setup.
+
+### SQLite development
+
 Requirements are Python 3.11 or newer, Node.js 20.9 or newer, and npm.
 
 From the repository root, start the API in one terminal.
@@ -94,6 +117,11 @@ node --experimental-strip-types --test tests/decision-engine.test.mjs
 node --experimental-strip-types --test tests/heart-effects.test.mjs
 ```
 
+The PostgreSQL integration test runs when `MEDISAVOIR_TEST_DATABASE_URL` points
+to a disposable PostgreSQL database. It creates and removes its own test schema.
+Without that variable, the test is skipped. GitHub Actions runs it with a
+PostgreSQL service.
+
 ## Architecture
 
 | Layer | Current implementation |
@@ -101,7 +129,8 @@ node --experimental-strip-types --test tests/heart-effects.test.mjs
 | Web | Next.js App Router, React, TypeScript, responsive CSS |
 | Visuals | Three.js and React Three Fiber |
 | API | FastAPI and Pydantic |
-| Storage | SQLite with SQL schema |
+| Storage | SQLite for local development or PostgreSQL for Compose |
+| Jobs | Celery worker and Beat with Redis |
 | Forecasting | Python ordinary least squares with weekday residual adjustments |
 | Tests | Pytest and FastAPI TestClient |
 
@@ -113,8 +142,11 @@ Next.js workspace
        +-- Medicines, batches and stock movements
        +-- Suppliers and purchase orders
        +-- Expiry analytics and forecasting
+       +-- Daily briefings
        |
-     SQLite
+  SQLite / PostgreSQL
+
+Celery Beat -> Redis -> Celery worker -> database
 ```
 
 The frontend proxies API requests to the local service on port 8000. The anatomical heart is a decorative visualization and has no clinical meaning. Forecasts support inventory planning and require sufficient historical movement data. They do not provide prescribing advice.
@@ -124,10 +156,11 @@ The frontend proxies API requests to the local service on port 8000. The anatomi
 1. Extend FEFO allocation to additional stock workflows and batch reporting.
 2. Extend procurement workflows and inventory reporting.
 3. Improve per-medicine forecast evaluation and refine supplier lead-time estimates.
-4. Extend the data layer toward PostgreSQL and scheduled background processing.
-5. Expand accessibility and automated browser tests, then prepare deployment documentation.
+4. Expand accessibility and automated browser tests.
+5. Prepare public hosting and operational deployment documentation.
 
-The broader proposed stack includes PostgreSQL, Redis, Celery, Docker and cloud hosting. These components are planned and are not part of the current local implementation.
+PostgreSQL, Redis, Celery and Docker Compose are available for local deployment.
+Cloud hosting remains a future step.
 
 ## Daily progress
 

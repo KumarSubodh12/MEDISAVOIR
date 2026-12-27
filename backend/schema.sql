@@ -46,3 +46,9 @@ CREATE TABLE IF NOT EXISTS order_receipts (
     quantity INTEGER NOT NULL,
     received TEXT NOT NULL
 );
+
+CREATE TABLE IF NOT EXISTS daily_briefings (
+    day TEXT PRIMARY KEY,
+    created_at TEXT NOT NULL,
+    payload TEXT NOT NULL
+);

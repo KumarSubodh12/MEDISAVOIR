@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { Activity, ArrowRight, BarChart3, CalendarDays, ChartNoAxesCombined, Download, FlaskConical, Gauge, Layers, PackageSearch, ReceiptText, RefreshCw, ShoppingCart, Truck, Wallet } from "lucide-react";
 import { dayOffset, demandProfile, expiryBuckets, simulate, type LabData } from "./decision-engine";
 
@@ -37,6 +37,24 @@ function Numeric({label,value,set,min=0,max=10000,step=1}:{label:string;value:nu
 function saveBrief(text:string) {
   const url=URL.createObjectURL(new Blob([text],{type:"text/plain;charset=utf-8"}));
   const a=document.createElement("a");a.href=url;a.download="medisavoir-briefing.txt";a.click();URL.revokeObjectURL(url);
+}
+
+function ScheduledBriefing() {
+  const [result,setResult]=useState<{day:string;stock_value:number;near_expiry_batches:number;replenishment:{medicine:string;units:number}[]}|null>(null);
+  const [status,setStatus]=useState("Loading scheduled briefing…");
+  useEffect(()=>{
+    let active=true;
+    fetch("/api/briefings/latest",{cache:"no-store"}).then(r=>{
+      if(!r.ok) throw new Error("Briefing unavailable");
+      return r.json();
+    }).then(r=>{if(active){setResult(r.briefing);setStatus(r.briefing?"":"No scheduled briefing has been generated yet.");}})
+      .catch(()=>{if(active)setStatus("Scheduled briefing is unavailable.");});
+    return()=>{active=false;};
+  },[]);
+  return <div className="lab-note"><b>Scheduled briefing</b>{result?<>
+    <p>{result.day} · {money(result.stock_value)} stock value · {result.near_expiry_batches} batches expiring within 30 days</p>
+    <ul>{result.replenishment.map(p=><li key={p.medicine}>{p.medicine} · {p.units} suggested units</li>)}</ul>
+  </>:<p>{status}</p>}</div>;
 }
 
 export default function DecisionLab({data,onReview}:{data:LabData;onReview:(name:string)=>void}) {
@@ -192,6 +210,7 @@ export default function DecisionLab({data,onReview}:{data:LabData;onReview:(name
       </>}
       {tool==="brief"&&<>
         <pre className="lab-brief">{briefText()}</pre><button className="button primary" onClick={()=>saveBrief(briefText())}><Download size={16}/> Download briefing</button>
+        <ScheduledBriefing/>
       </>}
       </>}
     </section>

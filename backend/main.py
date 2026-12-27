@@ -1,9 +1,11 @@
 from contextlib import asynccontextmanager
 from datetime import date, timedelta
+import os
+import json
 from fastapi import FastAPI, HTTPException
 from fastapi.responses import Response
 from pydantic import BaseModel, Field
-from .database import connect, initialize, DB_PATH
+from .database import connect, initialize, insert_id, DB_PATH, DATABASE_URL
 from .seed import seed
 from .forecast import forecast
 from .planning import build_plans
@@ -12,9 +14,9 @@ from .reporting import inventory_report, excel_report, pdf_report
 
 @asynccontextmanager
 async def lifespan(app):
-    fresh = not DB_PATH.exists()
+    fresh = not DATABASE_URL and not DB_PATH.exists()
     initialize()
-    if fresh:
+    if fresh or os.environ.get("MEDISAVOIR_SEED_DEMO") == "1":
         seed()
     yield
 
@@ -147,6 +149,13 @@ def inventory_report_data():
         return inventory_report(db)
 
 
+@app.get("/api/briefings/latest")
+def latest_briefing():
+    with connect() as db:
+        row = db.execute("SELECT created_at, payload FROM daily_briefings ORDER BY day DESC LIMIT 1").fetchone()
+    return {"briefing": json.loads(row["payload"]), "created_at": row["created_at"]} if row else {"briefing": None, "created_at": None}
+
+
 @app.get("/api/reports/inventory/{format}")
 def download_inventory_report(format: str):
     if format not in ("xlsx", "pdf"):
@@ -163,16 +172,16 @@ def download_inventory_report(format: str):
 @app.post("/api/medicines", status_code=201)
 def add_medicine(item: Medicine):
     with connect() as db:
-        cur = db.execute("INSERT INTO medicines(name,generic_name,category,reorder_level) VALUES(?,?,?,?)",
+        key = insert_id(db, "INSERT INTO medicines(name,generic_name,category,reorder_level) VALUES(?,?,?,?)",
                          (item.name, item.generic_name, item.category, item.reorder_level))
-        return {"id": cur.lastrowid}
+        return {"id": key}
 
 
 @app.post("/api/suppliers", status_code=201)
 def add_supplier(item: Supplier):
     with connect() as db:
-        cur = db.execute("INSERT INTO suppliers(name,contact,lead_days) VALUES(?,?,?)", (item.name, item.contact, item.lead_days))
-        return {"id": cur.lastrowid}
+        key = insert_id(db, "INSERT INTO suppliers(name,contact,lead_days) VALUES(?,?,?)", (item.name, item.contact, item.lead_days))
+        return {"id": key}
 
 
 @app.put("/api/suppliers/{supplier_id}")
@@ -210,17 +219,18 @@ def add_batch(item: Batch):
         require(db, "medicines", item.medicine_id)
         if item.supplier_id is not None:
             require(db, "suppliers", item.supplier_id)
-        cur = db.execute("INSERT INTO batches(medicine_id,batch_number,quantity,expiry,unit_cost,supplier_id) VALUES(?,?,?,?,?,?)",
+        key = insert_id(db, "INSERT INTO batches(medicine_id,batch_number,quantity,expiry,unit_cost,supplier_id) VALUES(?,?,?,?,?,?)",
                          (item.medicine_id, item.batch_number, item.quantity, item.expiry.isoformat(), item.unit_cost, item.supplier_id))
         if item.quantity:
             db.execute("INSERT INTO movements(batch_id,kind,quantity,occurred) VALUES(?,'in',?,?)",
-                       (cur.lastrowid, item.quantity, date.today().isoformat()))
-        return {"id": cur.lastrowid}
+                       (key, item.quantity, date.today().isoformat()))
+        return {"id": key}
 
 
 @app.post("/api/movements", status_code=201)
 def add_movement(item: Movement):
     with connect() as db:
+        db.execute("BEGIN IMMEDIATE")
         batch = db.execute("SELECT * FROM batches WHERE id=?", (item.batch_id,)).fetchone()
         if not batch:
             raise HTTPException(404, "Batch not found")
@@ -238,9 +248,9 @@ def add_order(item: Order):
     with connect() as db:
         require(db, "suppliers", item.supplier_id)
         require(db, "medicines", item.medicine_id)
-        cur = db.execute("INSERT INTO orders(supplier_id,medicine_id,quantity,status,created) VALUES(?,?,?,'Pending',?)",
+        key = insert_id(db, "INSERT INTO orders(supplier_id,medicine_id,quantity,status,created) VALUES(?,?,?,'Pending',?)",
                          (item.supplier_id, item.medicine_id, item.quantity, date.today().isoformat()))
-        return {"id": cur.lastrowid}
+        return {"id": key}
 
 
 def allocation_plan(db, medicine_id, quantity):
@@ -296,10 +306,9 @@ def receive_order(order_id: int, item: ReceiveOrder):
         quantity = item.quantity if item.quantity is not None else remaining
         if quantity > remaining or quantity <= 0:
             raise HTTPException(400, "Receipt exceeds outstanding order quantity")
-        cur = db.execute("INSERT INTO batches(medicine_id,batch_number,quantity,expiry,unit_cost,supplier_id) VALUES(?,?,?,?,?,?)",
+        batch_id = insert_id(db, "INSERT INTO batches(medicine_id,batch_number,quantity,expiry,unit_cost,supplier_id) VALUES(?,?,?,?,?,?)",
                          (order["medicine_id"], item.batch_number, quantity, item.expiry.isoformat(),
                           item.unit_cost, order["supplier_id"]))
-        batch_id = cur.lastrowid
         db.execute("INSERT INTO movements(batch_id,kind,quantity,occurred) VALUES(?,'in',?,?)",
                    (batch_id, quantity, date.today().isoformat()))
         db.execute("INSERT INTO order_receipts(order_id,batch_id,quantity,received) VALUES(?,?,?,?)",

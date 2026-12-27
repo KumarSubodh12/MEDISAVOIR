@@ -1,0 +1,73 @@
+services:
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_DB: medisavoir
+      POSTGRES_USER: medisavoir
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-medisavoir_local}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U medisavoir -d medisavoir"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  redis:
+    image: redis:7-alpine
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  api:
+    build: .
+    environment: &backend_env
+      MEDISAVOIR_DATABASE_URL: postgresql://medisavoir:${POSTGRES_PASSWORD:-medisavoir_local}@db:5432/medisavoir
+      MEDISAVOIR_REDIS_URL: redis://redis:6379/0
+      MEDISAVOIR_SEED_DEMO: ${MEDISAVOIR_SEED_DEMO:-1}
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:8000:8000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/api/briefings/latest', timeout=3)"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+
+  worker:
+    build: .
+    command: ["celery", "-A", "backend.jobs:app", "worker", "--loglevel=INFO"]
+    environment: *backend_env
+    depends_on:
+      api:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  beat:
+    build: .
+    command: ["celery", "-A", "backend.jobs:app", "beat", "--loglevel=INFO", "--schedule=/tmp/celerybeat-schedule"]
+    environment: *backend_env
+    depends_on:
+      api:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  web:
+    build:
+      context: ./frontend
+      args:
+        MEDISAVOIR_API_URL: http://api:8000
+    ports:
+      - "127.0.0.1:3000:3000"
+    depends_on:
+      api:
+        condition: service_healthy
+
+volumes:
+  postgres_data:
