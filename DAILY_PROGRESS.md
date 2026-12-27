@@ -161,3 +161,4 @@
 - Separated the 28-day analysis history from the 100-row activity list.
 - Updated Decision Lab demand rates to use the complete analysis history.
 - Verified 11 backend tests, 7 frontend tests, TypeScript and the production build. TestClient and Node emitted deprecation and module-type warnings respectively.
+- Published the free Render demo at https://medisavoir-demo.onrender.com/ and verified the homepage and workspace API returned successfully.

@@ -2,6 +2,8 @@
 
 # MÉDISAVOIR
 
+**Live demo** · [Open MÉDISAVOIR on Render](https://medisavoir-demo.onrender.com/)
+
 ### AI-Powered Smart Pharmacy Intelligence
 
 **Intelligence Behind Every Inventory Decision.**
