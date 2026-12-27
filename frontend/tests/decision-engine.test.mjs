@@ -25,3 +25,13 @@ test("history and expiry windows are calculated from the supplied date",()=>{
   assert.equal(demandProfile(data,"Unknown").variation,null);
   assert.equal(expiryBuckets(data).find(b=>b.label==="0–7 days").value,50);
 });
+
+test("expiry buckets separate day 90 from day 91",()=>{
+  const boundary = {...data, batches:[
+    {...data.batches[0], expiry:"2027-03-25"},
+    {...data.batches[1], expiry:"2027-03-26"}
+  ]};
+  const buckets = expiryBuckets(boundary);
+  assert.equal(buckets.find(b=>b.label==="61–90 days").units,5);
+  assert.equal(buckets.find(b=>b.label==="91+ days").units,7);
+});

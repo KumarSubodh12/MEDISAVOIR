@@ -52,7 +52,7 @@ export function expiryBuckets(data: LabData) {
     {label:"Already expired", min:-Infinity, max:-1},
     {label:"0–7 days", min:0, max:7}, {label:"8–30 days", min:8, max:30},
     {label:"31–60 days", min:31, max:60}, {label:"61–90 days", min:61, max:90},
-    {label:"90+ days", min:91, max:Infinity}
+    {label:"91+ days", min:91, max:Infinity}
   ];
   return buckets.map(b=>{
     const items=data.batches.filter(x=>x.quantity>0&&dayOffset(x.expiry,data.today)>=b.min&&dayOffset(x.expiry,data.today)<=b.max);

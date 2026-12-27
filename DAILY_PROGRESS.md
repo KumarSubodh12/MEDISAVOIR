@@ -126,3 +126,10 @@
 - Added tests for the two heartbeat pulses and their repeating cycle.
 - Documented the test command in the README.
 - Both heartbeat tests passed, with a Node module-type warning.
+
+## Sunday, 27 December 2026
+
+### Expiry reporting
+- Corrected the final expiry bucket label to 91+ days so it matches its actual boundary.
+- Added a test covering the 90-day and 91-day boundary.
+- All four Decision Lab tests passed, with a Node module-type warning.
