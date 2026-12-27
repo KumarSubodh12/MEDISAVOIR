@@ -152,3 +152,8 @@
 - Added a free-demo container smoke test to GitHub Actions.
 - Local verification passed 12 backend tests. The PostgreSQL test was skipped locally.
 - Published the free Render demo at https://medisavoir-demo.onrender.com/ and verified the homepage and workspace API returned successfully.
+
+### Development workspace
+- Created the `daily-development` branch in the same repository for ongoing work.
+- Documented the branch workflow and daily progress updates through 6 February 2027.
+- Verified `main` and `daily-development` currently point to the same starting commit. The live deployment was left untouched.

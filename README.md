@@ -181,6 +181,8 @@ The public Render demo uses an ephemeral SQLite database. Production hosting rem
 ## Daily progress
 
 See [DAILY_PROGRESS.md](DAILY_PROGRESS.md) for dated work summaries and verification results.
+The [development workspace](DEVELOPMENT_WORKSPACE.md) documents the separate
+`daily-development` branch and its daily workflow. The live demo stays on `main`.
 
 ## Ownership
 
