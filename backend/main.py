@@ -115,8 +115,11 @@ def workspace():
         label = f"{month_index//12:04d}-{month_index%12+1:02d}"
         monthly.append({"month": label, "in": sum(v["quantity"] for v in movements if v["occurred"].startswith(label) and v["kind"] == "in"),
                         "out": sum(v["quantity"] for v in movements if v["occurred"].startswith(label) and v["kind"] == "out")})
+    analysis_start = (today-timedelta(days=27)).isoformat()
+    analysis_movements = [v for v in movements if analysis_start <= v["occurred"][:10] <= today.isoformat()]
     return {"today": today.isoformat(), "demo": bool(demo and demo[0] == "true"), "medicines": medicines,
             "batches": batches, "suppliers": suppliers, "orders": orders, "movements": movements[:100],
+            "analysis_movements": analysis_movements,
             "expiry": expiry, "monthly": monthly, "forecast": forecast(movements),
             "metrics": {"medicines": len(medicines), "value": round(sum(b["quantity"]*b["unit_cost"] for b in batches), 2),
                         "low": sum(m["quantity"] < m["reorder_level"] for m in medicines),

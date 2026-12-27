@@ -3,6 +3,7 @@ export type LabData = {
   medicines: { id: number; name: string; reorder_level: number; quantity: number }[];
   batches: { id: number; medicine_id: number; medicine: string; batch_number: string; quantity: number; expiry: string; unit_cost: number; supplier: string | null }[];
   movements: { id: number; medicine: string; batch_number: string; kind: string; quantity: number; occurred: string }[];
+  analysis_movements?: { id: number; medicine: string; batch_number: string; kind: string; quantity: number; occurred: string }[];
   suppliers: { id: number; name: string; lead_days: number }[];
   orders: { id: number; supplier: string; medicine: string; quantity: number; received_quantity: number; status: string; created: string }[];
 };
@@ -12,7 +13,7 @@ export const dayOffset = (date: string, today: string) =>
 
 export function demandProfile(data: LabData, name: string) {
   const weeks = [0,0,0,0];
-  for (const m of data.movements) {
+  for (const m of data.analysis_movements ?? data.movements) {
     const age = -dayOffset(m.occurred, data.today);
     if (m.medicine === name && m.kind === "out" && age >= 0 && age < 28) weeks[Math.floor(age/7)] += m.quantity;
   }

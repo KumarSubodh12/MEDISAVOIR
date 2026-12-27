@@ -35,3 +35,8 @@ test("expiry buckets separate day 90 from day 91",()=>{
   assert.equal(buckets.find(b=>b.label==="61–90 days").units,5);
   assert.equal(buckets.find(b=>b.label==="91+ days").units,7);
 });
+
+test("demand uses the complete analysis history when supplied",()=>{
+  const complete = {...data, movements:[], analysis_movements:data.movements};
+  assert.equal(demandProfile(complete,"Example").daily,1);
+});

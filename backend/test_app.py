@@ -8,6 +8,21 @@ from .forecast import forecast
 from .planning import build_plans
 
 
+def test_analysis_history_is_not_limited_to_recent_activity(tmp_path, monkeypatch):
+    path = tmp_path / "analysis.sqlite3"
+    initialize(path)
+    monkeypatch.setattr(main, "connect", lambda: connect(path))
+    with connect(path) as db:
+        db.execute("INSERT INTO medicines(id,name,generic_name,category) VALUES(1,'A','A','Test')")
+        db.execute("INSERT INTO batches(id,medicine_id,batch_number,quantity,expiry,unit_cost) VALUES(1,1,'B',10,?,1)",
+                   ((date.today()+timedelta(days=60)).isoformat(),))
+        db.executemany("INSERT INTO movements(batch_id,kind,quantity,occurred) VALUES(1,'out',1,?)",
+                       [(date.today().isoformat(),)]*105 + [((date.today()-timedelta(days=28)).isoformat(),)])
+    snapshot = TestClient(main.app).get("/api/workspace").json()
+    assert len(snapshot["movements"]) == 100
+    assert len(snapshot["analysis_movements"]) == 105
+
+
 def test_inventory_workflow(tmp_path, monkeypatch):
     path = tmp_path / "test.sqlite3"
     initialize(path)

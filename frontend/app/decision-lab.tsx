@@ -95,7 +95,7 @@ export default function DecisionLab({data,onReview}:{data:LabData;onReview:(name
     <Numeric label="Daily demand (units)" value={daily} set={setDailyOverride} max={10000} step={.1}/>
     <button className="button secondary" onClick={()=>setDailyOverride(null)}><RefreshCw size={15}/> Use recorded rate</button>
   </div>;
-  const rateNote=<p className="lab-note">Recorded rate uses available issues from the last 28 days. The workspace returns up to 100 recent movements, so rates may be incomplete.</p>;
+  const rateNote=<p className="lab-note">Recorded rate uses all recorded issues from the last 28 days.</p>;
   const review=(name:string)=><button className="text-button" onClick={()=>onReview(name)}>Review <ArrowRight size={14}/></button>;
   const briefText=()=>[
     "MÉDISAVOIR daily briefing · "+data.today,

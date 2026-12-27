@@ -133,3 +133,8 @@
 - Corrected the final expiry bucket label to 91+ days so it matches its actual boundary.
 - Added a test covering the 90-day and 91-day boundary.
 - All four Decision Lab tests passed, with a Node module-type warning.
+
+### Complete demand history
+- Separated the 28-day analysis history from the 100-row activity list.
+- Updated Decision Lab demand rates to use the complete analysis history.
+- Verified 11 backend tests, 7 frontend tests, TypeScript and the production build. TestClient and Node emitted deprecation and module-type warnings respectively.
