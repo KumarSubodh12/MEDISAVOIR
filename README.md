@@ -41,6 +41,7 @@ The current build is a development prototype using SQLite and seeded demonstrati
 - Decision Lab with a FEFO what-if simulator, expiry rescue queue, stock runway, reorder gap, supplier delay stress, capital concentration, demand variability, movement signals, batch explorer, coverage comparison, expiry exposure map and downloadable daily briefing.
 - Decision Lab estimates use available recent movement history and are for planning. Simulations do not change stock records.
 - Decision Lab demand rates use all recorded movements from the last 28 days, independently of the 100-row activity list.
+- Demand rates are matched by medicine ID, so records with the same display name remain separate.
 - The expiry exposure map separates 61–90 days from 91+ days for clear bucket boundaries.
 - API tests covering inventory workflows and forecasting.
 

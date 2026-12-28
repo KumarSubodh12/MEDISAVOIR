@@ -70,7 +70,7 @@ export default function DecisionLab({data,onReview}:{data:LabData;onReview:(name
   const [batch,setBatch]=useState(data.batches[0]?.id??0);
   const [search,setSearch]=useState("");
   const selected=data.medicines.find(m=>m.id===medicine);
-  const profiles=useMemo(()=>new Map(data.medicines.map(m=>[m.id,demandProfile(data,m.name)])),[data]);
+  const profiles=useMemo(()=>new Map(data.medicines.map(m=>[m.id,demandProfile(data,m.name,m.id)])),[data]);
   const profile=profiles.get(medicine);
   const daily=dailyOverride??profile?.daily??0;
   const baseline=simulate(data,medicine,{days,daily});

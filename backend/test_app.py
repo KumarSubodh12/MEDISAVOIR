@@ -21,6 +21,7 @@ def test_analysis_history_is_not_limited_to_recent_activity(tmp_path, monkeypatc
     snapshot = TestClient(main.app).get("/api/workspace").json()
     assert len(snapshot["movements"]) == 100
     assert len(snapshot["analysis_movements"]) == 105
+    assert all(m["medicine_id"] == 1 for m in snapshot["analysis_movements"])
 
 
 def test_inventory_workflow(tmp_path, monkeypatch):

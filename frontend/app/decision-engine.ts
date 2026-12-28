@@ -2,8 +2,8 @@ export type LabData = {
   today: string;
   medicines: { id: number; name: string; reorder_level: number; quantity: number }[];
   batches: { id: number; medicine_id: number; medicine: string; batch_number: string; quantity: number; expiry: string; unit_cost: number; supplier: string | null }[];
-  movements: { id: number; medicine: string; batch_number: string; kind: string; quantity: number; occurred: string }[];
-  analysis_movements?: { id: number; medicine: string; batch_number: string; kind: string; quantity: number; occurred: string }[];
+  movements: { id: number; medicine_id?: number; medicine: string; batch_number: string; kind: string; quantity: number; occurred: string }[];
+  analysis_movements?: { id: number; medicine_id?: number; medicine: string; batch_number: string; kind: string; quantity: number; occurred: string }[];
   suppliers: { id: number; name: string; lead_days: number }[];
   orders: { id: number; supplier: string; medicine: string; quantity: number; received_quantity: number; status: string; created: string }[];
 };
@@ -11,11 +11,12 @@ export type LabData = {
 export const dayOffset = (date: string, today: string) =>
   Math.round((Date.parse(date.slice(0,10)) - Date.parse(today)) / 86400000);
 
-export function demandProfile(data: LabData, name: string) {
+export function demandProfile(data: LabData, name: string, medicineId?: number) {
   const weeks = [0,0,0,0];
   for (const m of data.analysis_movements ?? data.movements) {
     const age = -dayOffset(m.occurred, data.today);
-    if (m.medicine === name && m.kind === "out" && age >= 0 && age < 28) weeks[Math.floor(age/7)] += m.quantity;
+    const matches = medicineId !== undefined && m.medicine_id !== undefined ? m.medicine_id === medicineId : m.medicine === name;
+    if (matches && m.kind === "out" && age >= 0 && age < 28) weeks[Math.floor(age/7)] += m.quantity;
   }
   const total = weeks.reduce((a,b)=>a+b,0);
   const mean = total/4;

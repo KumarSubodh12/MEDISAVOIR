@@ -123,7 +123,7 @@ def workspace():
         batches = rows(db, """SELECT b.*, m.name AS medicine, s.name AS supplier
             FROM batches b JOIN medicines m ON m.id=b.medicine_id
             LEFT JOIN suppliers s ON s.id=b.supplier_id ORDER BY b.expiry""")
-        movements = rows(db, """SELECT v.*, m.name AS medicine, b.batch_number
+        movements = rows(db, """SELECT v.*, m.id AS medicine_id, m.name AS medicine, b.batch_number
             FROM movements v JOIN batches b ON b.id=v.batch_id
             JOIN medicines m ON m.id=b.medicine_id ORDER BY v.occurred DESC, v.id DESC""")
         suppliers = rows(db, "SELECT * FROM suppliers ORDER BY name")

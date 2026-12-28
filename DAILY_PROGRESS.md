@@ -153,6 +153,13 @@
 - Local verification passed 12 backend tests. The PostgreSQL test was skipped locally.
 - Published the free Render demo at https://medisavoir-demo.onrender.com/ and verified the homepage and workspace API returned successfully.
 
+## Monday, 28 December 2026
+
+### Demand matching
+- Added medicine IDs to workspace movement records and used them to separate demand for medicines with identical display names.
+- Added backend and frontend coverage for ID-based matching.
+- Backend tests: 12 passed, 1 PostgreSQL test skipped locally. Frontend tests: 8 passed. TypeScript passed.
+
 ### Development workspace
 - Created the `daily-development` branch in the same repository for ongoing work.
 - Documented the branch workflow and daily progress updates through 6 February 2027.

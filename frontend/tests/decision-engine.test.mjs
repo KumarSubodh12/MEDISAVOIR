@@ -40,3 +40,12 @@ test("demand uses the complete analysis history when supplied",()=>{
   const complete = {...data, movements:[], analysis_movements:data.movements};
   assert.equal(demandProfile(complete,"Example").daily,1);
 });
+
+test("demand separates medicines with the same display name by ID",()=>{
+  const duplicateNames = {...data, analysis_movements:[
+    {...data.movements[0], medicine_id:1, quantity:28},
+    {...data.movements[0], medicine_id:2, quantity:56}
+  ]};
+  assert.equal(demandProfile(duplicateNames,"Example",1).daily,1);
+  assert.equal(demandProfile(duplicateNames,"Example",2).daily,2);
+});
