@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { demandProfile, expiryBuckets, simulate } from "../app/decision-engine.ts";
+import { demandProfile, expiryBuckets, expiryBucketsCsv, simulate } from "../app/decision-engine.ts";
 
 const data = {
   today:"2026-12-25",
@@ -48,4 +48,11 @@ test("demand separates medicines with the same display name by ID",()=>{
   ]};
   assert.equal(demandProfile(duplicateNames,"Example",1).daily,1);
   assert.equal(demandProfile(duplicateNames,"Example",2).daily,2);
+});
+
+test("expiry CSV exports bucket totals",()=>{
+  const csv = expiryBucketsCsv(data).split("\n");
+  assert.equal(csv[0],"Window,Batches,Units,Value (INR)");
+  assert.ok(csv.includes("0–7 days,1,5,50.00"));
+  assert.ok(csv.includes("31–60 days,1,7,140.00"));
 });

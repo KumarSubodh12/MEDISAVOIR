@@ -164,3 +164,9 @@
 - Created the `daily-development` branch in the same repository for ongoing work.
 - Documented the branch workflow and daily progress updates through 6 February 2027.
 - Verified `main` and `daily-development` currently point to the same starting commit. The live deployment was left untouched.
+
+## Tuesday, 29 December 2026
+
+### Expiry CSV export
+- Added a CSV download for expiry exposure buckets in Decision Lab.
+- Added a test for exported totals. Seven Decision Lab tests and TypeScript passed.

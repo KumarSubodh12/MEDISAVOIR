@@ -61,3 +61,9 @@ export function expiryBuckets(data: LabData) {
     return {...b, batches:items.length, units:items.reduce((s,x)=>s+x.quantity,0), value:items.reduce((s,x)=>s+x.quantity*x.unit_cost,0)};
   });
 }
+
+export function expiryBucketsCsv(data: LabData) {
+  return ["Window,Batches,Units,Value (INR)", ...expiryBuckets(data).map(b =>
+    [b.label, b.batches, b.units, b.value.toFixed(2)].join(",")
+  )].join("\n");
+}

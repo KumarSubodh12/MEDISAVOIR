@@ -43,6 +43,7 @@ The current build is a development prototype using SQLite and seeded demonstrati
 - Decision Lab demand rates use all recorded movements from the last 28 days, independently of the 100-row activity list.
 - Demand rates are matched by medicine ID, so records with the same display name remain separate.
 - The expiry exposure map separates 61–90 days from 91+ days for clear bucket boundaries.
+- Export expiry exposure bucket totals as a CSV from Decision Lab.
 - API tests covering inventory workflows and forecasting.
 
 ## Run locally

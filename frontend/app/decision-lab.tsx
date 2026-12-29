@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { Activity, ArrowRight, BarChart3, CalendarDays, ChartNoAxesCombined, Download, FlaskConical, Gauge, Layers, PackageSearch, ReceiptText, RefreshCw, ShoppingCart, Truck, Wallet } from "lucide-react";
-import { dayOffset, demandProfile, expiryBuckets, simulate, type LabData } from "./decision-engine";
+import { dayOffset, demandProfile, expiryBuckets, expiryBucketsCsv, simulate, type LabData } from "./decision-engine";
 
 const tools = [
   {id:"scenario",name:"What-if simulator",desc:"Compare stock outcomes before making changes.",icon:FlaskConical},
@@ -34,9 +34,9 @@ function Numeric({label,value,set,min=0,max=10000,step=1}:{label:string;value:nu
   return <label className="lab-field">{label}<input type="number" min={min} max={max} step={step} value={value}
     onChange={e=>set(Math.min(max,Math.max(min,Number(e.target.value)||0)))}/></label>;
 }
-function saveBrief(text:string) {
-  const url=URL.createObjectURL(new Blob([text],{type:"text/plain;charset=utf-8"}));
-  const a=document.createElement("a");a.href=url;a.download="medisavoir-briefing.txt";a.click();URL.revokeObjectURL(url);
+function saveBrief(text:string, filename="medisavoir-briefing.txt", type="text/plain;charset=utf-8") {
+  const url=URL.createObjectURL(new Blob([text],{type}));
+  const a=document.createElement("a");a.href=url;a.download=filename;a.click();URL.revokeObjectURL(url);
 }
 
 function ScheduledBriefing() {
@@ -207,6 +207,7 @@ export default function DecisionLab({data,onReview}:{data:LabData;onReview:(name
       {tool==="expiry"&&<>
         <div className="lab-metrics">{buckets.map(b=><Metric key={b.label} label={b.label} value={money(b.value)} detail={b.units+" units · "+b.batches+" batches"}/>)}</div>
         <Table heads={["Window","Batches","Units","Value"]} rows={buckets.map(b=>[b.label,b.batches,b.units,money(b.value)])}/>
+        <button className="button secondary" onClick={()=>saveBrief(expiryBucketsCsv(data),"medisavoir-expiry-"+data.today+".csv","text/csv;charset=utf-8")}><Download size={16}/> Export expiry CSV</button>
       </>}
       {tool==="brief"&&<>
         <pre className="lab-brief">{briefText()}</pre><button className="button primary" onClick={()=>saveBrief(briefText())}><Download size={16}/> Download briefing</button>
