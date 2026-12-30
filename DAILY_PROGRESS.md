@@ -170,3 +170,9 @@
 ### Expiry CSV export
 - Added a CSV download for expiry exposure buckets in Decision Lab.
 - Added a test for exported totals. Seven Decision Lab tests and TypeScript passed.
+
+## Wednesday, 30 December 2026
+
+### Batch explorer matching
+- Matched batch movements by medicine ID when available, with a name fallback for older records.
+- Added a duplicate-name and batch-number test. Eight Decision Lab tests and TypeScript passed. Node reported a module-type warning.

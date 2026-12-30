@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { Activity, ArrowRight, BarChart3, CalendarDays, ChartNoAxesCombined, Download, FlaskConical, Gauge, Layers, PackageSearch, ReceiptText, RefreshCw, ShoppingCart, Truck, Wallet } from "lucide-react";
-import { dayOffset, demandProfile, expiryBuckets, expiryBucketsCsv, simulate, type LabData } from "./decision-engine";
+import { batchMovements, dayOffset, demandProfile, expiryBuckets, expiryBucketsCsv, simulate, type LabData } from "./decision-engine";
 
 const tools = [
   {id:"scenario",name:"What-if simulator",desc:"Compare stock outcomes before making changes.",icon:FlaskConical},
@@ -196,7 +196,7 @@ export default function DecisionLab({data,onReview}:{data:LabData;onReview:(name
           <label className="lab-field">Batch<select value={traced?.id??""} onChange={e=>setBatch(Number(e.target.value))}>{!traces.length&&<option value="">No matches</option>}{traces.map(b=><option key={b.id} value={b.id}>{b.medicine} · {b.batch_number}</option>)}</select></label></div>
         {traced&&<><div className="lab-metrics"><Metric label="Current quantity" value={number(traced.quantity)} detail={traced.batch_number}/>
           <Metric label="Expiry" value={traced.expiry} detail={traced.supplier??"No supplier recorded"}/></div>
-          <Table heads={["Date","Movement","Units"]} rows={data.movements.filter(m=>m.medicine===traced.medicine&&m.batch_number===traced.batch_number).map(m=>[m.occurred.slice(0,10),m.kind==="out"?"Issued":"Received",m.quantity])}/></>}
+          <Table heads={["Date","Movement","Units"]} rows={batchMovements(data,traced).map(m=>[m.occurred.slice(0,10),m.kind==="out"?"Issued":"Received",m.quantity])}/></>}
         <p className="lab-note">Shows movements available in the workspace’s recent history.</p>
       </>}
       {tool==="coverage"&&<>

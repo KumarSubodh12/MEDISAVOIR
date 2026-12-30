@@ -67,3 +67,10 @@ export function expiryBucketsCsv(data: LabData) {
     [b.label, b.batches, b.units, b.value.toFixed(2)].join(",")
   )].join("\n");
 }
+
+export function batchMovements(data: LabData, batch: LabData["batches"][number]) {
+  return data.movements.filter(m =>
+    m.batch_number === batch.batch_number &&
+    (m.medicine_id !== undefined ? m.medicine_id === batch.medicine_id : m.medicine === batch.medicine)
+  );
+}

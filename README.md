@@ -44,6 +44,7 @@ The current build is a development prototype using SQLite and seeded demonstrati
 - Demand rates are matched by medicine ID, so records with the same display name remain separate.
 - The expiry exposure map separates 61–90 days from 91+ days for clear bucket boundaries.
 - Export expiry exposure bucket totals as a CSV from Decision Lab.
+- Batch Explorer matches movements by medicine ID when available, including medicines with identical names.
 - API tests covering inventory workflows and forecasting.
 
 ## Run locally

@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { demandProfile, expiryBuckets, expiryBucketsCsv, simulate } from "../app/decision-engine.ts";
+import { batchMovements, demandProfile, expiryBuckets, expiryBucketsCsv, simulate } from "../app/decision-engine.ts";
 
 const data = {
   today:"2026-12-25",
@@ -55,4 +55,13 @@ test("expiry CSV exports bucket totals",()=>{
   assert.equal(csv[0],"Window,Batches,Units,Value (INR)");
   assert.ok(csv.includes("0–7 days,1,5,50.00"));
   assert.ok(csv.includes("31–60 days,1,7,140.00"));
+});
+
+test("batch explorer separates identical names and batch numbers by medicine ID",()=>{
+  const movements = [
+    {...data.movements[0], medicine_id:1},
+    {...data.movements[0], medicine_id:2},
+    {...data.movements[0], batch_number:"B", medicine_id:1}
+  ];
+  assert.deepEqual(batchMovements({...data, movements}, data.batches[0]), [movements[0]]);
 });
