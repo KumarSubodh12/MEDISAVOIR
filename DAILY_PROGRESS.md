@@ -190,3 +190,11 @@
 - Ran backend tests: 12 passed, 1 PostgreSQL test skipped because no test database was configured.
 - Frontend TypeScript passed and 7 Decision Lab and heart tests passed.
 - Saved the results in [the dated report](daily-dry-runs/reports/2026-12-31.md). Application and deployment configuration files were unchanged.
+
+### Cinematic anatomy and interface redesign
+
+- Added sequential particle reveals for the heart, lungs and brain on the homepage and in the workspace anatomy visualizer, plus a capsule study.
+- Added shared glass surfaces, 3D tile tilt, magnetic and liquid buttons, sliding pills, expanding search, anchored menus and skeleton handoff.
+- Added progress feedback and hold-to-confirm controls for purchase orders and stock fulfillment.
+- Added purchase-order status filters and received-unit progress indicators.
+- Verified frontend TypeScript and the production build. Reviewed the homepage, workspace, search and purchase-order form in the local preview.

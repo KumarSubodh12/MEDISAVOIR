@@ -44,6 +44,13 @@ The current build is a development prototype using SQLite and seeded demonstrati
 - The expiry exposure map separates 61–90 days from 91+ days for clear bucket boundaries.
 - API tests covering inventory workflows and forecasting.
 
+## Interface and motion
+
+- The homepage and command center include interactive heart, lung and brain particle reveals. The homepage also includes a capsule study.
+- Glass surfaces, 3D tile tilt, magnetic and liquid button effects, sliding navigation pills and animated search and menus are shared across the interface.
+- Purchase orders show status filters and received-unit progress. Creating an order, receiving stock and confirming a FEFO issue use hold-to-confirm controls with a keyboard and assistive-technology alternative.
+- Workspace loading uses skeleton placeholders and actions show progress while requests run. Reduced-motion preferences disable decorative motion.
+
 ## Run locally
 
 ### Free Render demo

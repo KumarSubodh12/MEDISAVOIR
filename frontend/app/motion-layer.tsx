@@ -44,7 +44,7 @@ export default function MotionLayer({ children }: { children: ReactNode }) {
       }
       lastX = e.clientX; lastY = e.clientY;
     };
-    const move = (e: PointerEvent) => { if (media.matches || e.pointerType === "touch") return; pending = e; if (!frame) frame = requestAnimationFrame(draw); };
+    const move = (e: PointerEvent) => { if (media.matches || document.documentElement.dataset.motion === "reduced") { reset(); return; } if (e.pointerType === "touch") return; pending = e; if (!frame) frame = requestAnimationFrame(draw); };
     const leave = (e: PointerEvent) => { if (!e.relatedTarget) reset(); };
     const origin = (e: PointerEvent) => {
       document.documentElement.style.setProperty("--origin-x", (e.clientX-window.innerWidth/2)+"px");
