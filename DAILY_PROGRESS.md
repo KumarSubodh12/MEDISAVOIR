@@ -191,10 +191,29 @@
 - Frontend TypeScript passed and 7 Decision Lab and heart tests passed.
 - Saved the results in [the dated report](daily-dry-runs/reports/2026-12-31.md). Application and deployment configuration files were unchanged.
 
-### Cinematic anatomy and interface redesign
+### Cinematic anatomy
 
-- Added sequential particle reveals for the heart, lungs and brain on the homepage and in the workspace anatomy visualizer, plus a capsule study.
-- Added shared glass surfaces, 3D tile tilt, magnetic and liquid buttons, sliding pills, expanding search, anchored menus and skeleton handoff.
-- Added progress feedback and hold-to-confirm controls for purchase orders and stock fulfillment.
-- Added purchase-order status filters and received-unit progress indicators.
-- Verified frontend TypeScript and the production build. Reviewed the homepage, workspace, search and purchase-order form in the local preview.
+- Added sequential heart, lung and brain particle reveals to the homepage and command-center anatomy visualizer.
+- Added top-to-bottom particle assembly, subtle rotation, heartbeat motion and a capsule study on the homepage.
+- Added organ selection, playback controls and a collapsible workspace visualizer. Reduced-motion preferences suppress decorative animation.
+
+### Glass surfaces and motion
+
+- Refreshed the homepage and workspace with a shared cool glass palette, layered surfaces and 3D tile depth.
+- Added magnetic pointer movement, liquid button highlights, press squash and velocity-responsive tile tilt.
+- Added sliding navigation and selection pills, expanding search, origin-aware menus and animated section transitions.
+- Added skeleton placeholders while workspace data loads and a handoff to the populated view.
+- Updated the mobile product menu and workspace navigation. Pointer effects respect reduced-motion settings.
+
+### Purchase orders and stock actions
+
+- Added purchase-order status filters for all, pending, partially received and received orders.
+- Added received-unit progress bars, order dates and direct access to receiving from each eligible order.
+- Added progress feedback for pending requests and hold-to-confirm controls for creating orders, receiving stock and confirming FEFO issues.
+- Added Space/Enter hold support and a two-step activation alternative for assistive technology.
+
+### Verification and publication
+
+- Frontend TypeScript checks and the production build passed.
+- Reviewed the homepage, command center, expanding search, supplier order layout and purchase-order confirmation form in the local preview.
+- Published the interface and documentation changes to `main`. The Render homepage returned HTTP 200 and served the updated interface.
