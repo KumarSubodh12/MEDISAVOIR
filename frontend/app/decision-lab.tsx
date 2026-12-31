@@ -197,7 +197,7 @@ export default function DecisionLab({data,onReview}:{data:LabData;onReview:(name
         {traced&&<><div className="lab-metrics"><Metric label="Current quantity" value={number(traced.quantity)} detail={traced.batch_number}/>
           <Metric label="Expiry" value={traced.expiry} detail={traced.supplier??"No supplier recorded"}/></div>
           <Table heads={["Date","Movement","Units"]} rows={batchMovements(data,traced).map(m=>[m.occurred.slice(0,10),m.kind==="out"?"Issued":"Received",m.quantity])}/></>}
-        <p className="lab-note">Shows movements available in the workspace’s recent history.</p>
+        <p className="lab-note">Combines recent activity with the available 28-day analysis history.</p>
       </>}
       {tool==="coverage"&&<>
         <Table heads={["Medicine","Usable units","Daily rate","Days of coverage","Action"]} rows={coverage.slice().sort((a,b)=>(a.cover??Infinity)-(b.cover??Infinity)).map(m=>[

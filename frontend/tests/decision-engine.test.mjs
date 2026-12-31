@@ -65,3 +65,10 @@ test("batch explorer separates identical names and batch numbers by medicine ID"
   ];
   assert.deepEqual(batchMovements({...data, movements}, data.batches[0]), [movements[0]]);
 });
+
+test("batch explorer includes analysis history once, newest first",()=>{
+  const recent = {...data.movements[0], medicine_id:1};
+  const older = {...recent, id:2, occurred:"2026-12-10"};
+  const result = batchMovements({...data, movements:[recent], analysis_movements:[older,recent]}, data.batches[0]);
+  assert.deepEqual(result.map(m=>m.id), [1,2]);
+});

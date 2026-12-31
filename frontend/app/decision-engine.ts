@@ -69,8 +69,12 @@ export function expiryBucketsCsv(data: LabData) {
 }
 
 export function batchMovements(data: LabData, batch: LabData["batches"][number]) {
-  return data.movements.filter(m =>
-    m.batch_number === batch.batch_number &&
-    (m.medicine_id !== undefined ? m.medicine_id === batch.medicine_id : m.medicine === batch.medicine)
-  );
+  const history = new Map<number, LabData["movements"][number]>();
+  for (const m of [...data.movements, ...(data.analysis_movements ?? [])]) {
+    if (m.batch_number === batch.batch_number &&
+      (m.medicine_id !== undefined ? m.medicine_id === batch.medicine_id : m.medicine === batch.medicine)) {
+      history.set(m.id, m);
+    }
+  }
+  return [...history.values()].sort((a, b) => b.occurred.localeCompare(a.occurred) || b.id - a.id);
 }

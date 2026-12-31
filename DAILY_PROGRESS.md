@@ -176,3 +176,9 @@
 ### Batch explorer matching
 - Matched batch movements by medicine ID when available, with a name fallback for older records.
 - Added a duplicate-name and batch-number test. Eight Decision Lab tests and TypeScript passed. Node reported a module-type warning.
+
+## Thursday, 31 December 2026
+
+### Batch history
+- Combined recent activity and 28-day analysis movements in Batch Explorer, deduplicated by movement ID and sorted newest first.
+- Added a history merge test. Nine Decision Lab tests and TypeScript passed. Node reported a module-type warning.
