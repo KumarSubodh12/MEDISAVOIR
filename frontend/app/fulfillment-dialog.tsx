@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Check, X } from "lucide-react";
+import { X } from "lucide-react";
+import { HoldConfirm, ProgressButton } from "./motion-actions";
 
 type Medicine={id:number;name:string};
 type Order={id:number;medicine:string;supplier:string;quantity:number;received_quantity:number;status:string};
@@ -64,7 +65,7 @@ export default function FulfillmentDialog({task,medicines,orders,onClose,onDone}
           <p className="footnote">This receipt adds the entered quantity as a new batch. Remaining units stay on order.</p>
         </>}
         {error&&<p className="form-error" role="alert">{error}</p>}
-        <button className="button primary submit" disabled={busy||!!plan?.shortfall}><Check size={16}/> {busy?"Working…":task.type==="receive"?"Receive order":plan?"Confirm issue":"Preview allocation"}</button>
+        {task.type==="receive"||plan?<HoldConfirm busy={busy} disabled={!!plan?.shortfall}>{task.type==="receive"?"Receive order":"Issue stock"}</HoldConfirm>:<ProgressButton busy={busy} busyLabel="Preparing">Preview allocation</ProgressButton>}
       </form>
     </div>
   </div>;

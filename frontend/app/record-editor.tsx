@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Check, X } from "lucide-react";
+import { X } from "lucide-react";
+import { ProgressButton } from "./motion-actions";
 
 type Medicine={id:number;name:string;generic_name:string;category:string;reorder_level:number};
 type Batch={id:number;batch_number:string;expiry:string;unit_cost:number;supplier_id:number|null};
@@ -55,7 +56,7 @@ export default function RecordEditor({edit,suppliers,onClose,onDone}:{
         <p className="footnote">Use stock movements to change batch quantities.</p>
       </>}
       {error&&<p className="form-error" role="alert">{error}</p>}
-      <button className="button primary submit" disabled={busy}><Check size={16}/> {busy?"Saving…":"Save changes"}</button>
+      <ProgressButton busy={busy}>Save changes</ProgressButton>
     </form>
   </div></div>;
 }

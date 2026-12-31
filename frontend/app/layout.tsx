@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import "./globals.css";
 import "./marketing.css";
+import "./motion-theme.css";
+import MotionLayer from "./motion-layer";
 
 export const metadata: Metadata = {
   title: "MÉDISAVOIR | Pharmacy Intelligence",
@@ -8,5 +10,5 @@ export const metadata: Metadata = {
 };
 
 export default function RootLayout({children}: Readonly<{children: React.ReactNode}>) {
-  return <html lang="en"><body>{children}</body></html>;
+  return <html lang="en"><body><MotionLayer>{children}</MotionLayer></body></html>;
 }

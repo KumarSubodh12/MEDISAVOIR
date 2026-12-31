@@ -3,12 +3,14 @@
 import Link from "next/link";
 import ForecastChart from "./forecast-chart";
 import WorkspaceAnatomy from "./workspace-anatomy";
+import OrderJourney from "./order-journey";
 import DecisionLab from "./decision-lab";
 import FulfillmentDialog from "./fulfillment-dialog";
 import PlanningStudio from "./planning-studio";
 import ReportDetail from "./report-detail";
 import RecordEditor, { type EditRecord } from "./record-editor";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { HoldConfirm, ProgressButton, WorkspaceSkeleton } from "./motion-actions";
 import {
   Activity, AlertTriangle, ArrowDownLeft, ArrowRight, ArrowUpRight, BarChart3,
   Bell, Boxes, CalendarClock, Check, ChevronRight, ClipboardList,
@@ -148,6 +150,8 @@ function DataTable({headers, rows, empty="No records yet."}:{headers:string[]; r
 
 export default function Workspace() {
   const [section,setSection]=useState<Section>("Command Center");
+  const navRef=useRef<HTMLElement>(null);
+  const gliderRef=useRef<HTMLDivElement>(null);
   const [data,setData]=useState<Data|null>(null);
   const [error,setError]=useState("");
   const [dialog,setDialog]=useState<Dialog>(null);
@@ -165,6 +169,22 @@ export default function Workspace() {
   const [theme,setTheme]=useState("light");
   const [reducedMotion,setReducedMotion]=useState(false);
   const [preferencesReady,setPreferencesReady]=useState(false);
+  useEffect(()=>{
+    const position=()=>{
+      const nav=navRef.current, pill=gliderRef.current;
+      const active=nav?.querySelector<HTMLElement>(".nav-item.active");
+      if(!nav||!pill||!active)return;
+      const rect=active.getBoundingClientRect(), parent=nav.getBoundingClientRect();
+      pill.style.height=rect.height+"px";
+      pill.style.transform="translateY("+(rect.top-parent.top)+"px)";
+      pill.style.opacity="1";
+    };
+    position();
+    const observer=new ResizeObserver(position);
+    if(navRef.current)observer.observe(navRef.current);
+    window.addEventListener("resize",position);
+    return()=>{observer.disconnect();window.removeEventListener("resize",position);};
+  },[section,menu]);
   const load=useCallback(async()=>{
     try {
       const r=await fetch("/api/workspace",{cache:"no-store"});
@@ -254,7 +274,7 @@ export default function Workspace() {
     <aside className={`sidebar ${menu?"is-open":""}`}>
       <Link className="brand brand-link" href="/" aria-label="MÉDISAVOIR landing page"><div className="brand-mark"><Activity size={26} strokeWidth={2.6}/></div><div><strong>MÉDISAVOIR</strong><span>PHARMACY INTELLIGENCE</span></div></Link>
       <div className="side-divider"/>
-      <nav aria-label="Main navigation">{navigation.map((item,i)=>{
+      <nav ref={navRef} aria-label="Main navigation"><div ref={gliderRef} className="nav-glider" aria-hidden="true"/>{navigation.map((item,i)=>{
         const Icon=item.icon;
         return <div key={item.name}>
           {(i===0||navigation[i-1].group!==item.group)&&<div className="nav-group">{item.group}</div>}
@@ -285,8 +305,8 @@ export default function Workspace() {
           </div>
         </div>
         {error&&<div className="error-panel">{error} <button onClick={()=>void load()}>Retry</button></div>}
-        {!data&&!error&&<div className="loading-panel">Loading workspace…</div>}
-        {data&&<>
+        {!data&&!error&&<WorkspaceSkeleton/>}
+        {data&&<div className="workspace-content" key={section}>
           {section==="Command Center"&&<>
             <div className="section-caption"><div><span className="live-dot"/> Inventory snapshot</div>{data.demo&&<span className="demo-badge">Demo dataset</span>}</div>
             <div className="kpi-grid">
@@ -297,7 +317,7 @@ export default function Workspace() {
                 {label:"Near expiry",value:data.metrics.near,sub:"Within 30 days",icon:CalendarClock,tone:"rose"}
               ].map(k=><div className="kpi-card" key={k.label}><div className="kpi-top"><span>{k.label}</span><div className={`kpi-icon ${k.tone}`}><k.icon size={19}/></div></div><strong>{k.value}</strong><small>{k.sub}</small></div>)}
             </div>
-            <WorkspaceAnatomy/>
+            <WorkspaceAnatomy reducedMotion={reducedMotion}/>
             <div className="charts-grid">
               <section className="panel"><div className="panel-heading"><div><h3>Inventory movement</h3><p>Received and issued stock</p></div><select className="period" value={period} onChange={e=>setPeriod(Number(e.target.value))} aria-label="Movement period">{[3,6,12].map(p=><option key={p} value={p}>{p} months</option>)}</select></div>
                 <MovementChart data={data.monthly.slice(-period)}/>
@@ -328,7 +348,7 @@ export default function Workspace() {
           {section==="Suppliers"&&<section className="panel"><div className="panel-heading"><div><h3>Supplier directory</h3><p>Registered supply partners</p></div></div>
             <DataTable headers={["Supplier","Contact","Lead time","Action"]} rows={data.suppliers.map(s=>[s.name,s.contact||"—",s.lead_days+" days",
               <button key={s.id} className="text-button" onClick={()=>setEditing({type:"supplier",record:s})}>Edit</button>])}/>
-            <div className="subheading"><h3>Purchase orders</h3></div><DataTable headers={["Medicine","Supplier","Ordered","Received","Status","Created","Action"]} rows={data.orders.map(o=>[o.medicine,o.supplier,o.quantity,o.received_quantity,o.status,shortDate(o.created),["Pending","Partially received"].includes(o.status)?<button key={o.id} className="text-button" onClick={()=>setFulfillment({type:"receive",orderId:o.id})}>Receive <ArrowRight size={14}/></button>:"—"])}/>
+            <OrderJourney orders={data.orders} onReceive={orderId=>setFulfillment({type:"receive",orderId})}/>
           </section>}
           {section==="Reports"&&<><section className="panel"><div className="panel-heading"><div><h3>Inventory performance</h3><p>Monthly received and issued quantities</p></div></div><MovementChart data={data.monthly}/><div className="subheading"><h3>Expiry breakdown</h3></div><ExpiryChart expiry={data.expiry}/>
             <div className="subheading"><h3>Value by category</h3></div><CategoryValue data={data} onSelect={c=>{go("Inventory");setFilter(c);}}/>
@@ -351,7 +371,7 @@ export default function Workspace() {
             <div className="settings-row"><div><b>Reduce motion</b><p>Disable decorative transitions and animations.</p></div>
               <input type="checkbox" checked={reducedMotion} onChange={e=>setReducedMotion(e.target.checked)} aria-label="Reduce motion"/></div>
           </section>}
-        </>}
+        </div>}
         <footer className="workspace-footer">MÉDISAVOIR <span>·</span> Created by Kumar Subodh</footer>
       </main>
     </div>
@@ -368,7 +388,7 @@ export default function Workspace() {
         {dialog==="batch"&&<><Field label="Batch number" name="batch_number"/><Field label="Expiry date" name="expiry" type="date"/><Field label="Unit cost (INR)" name="unit_cost" type="number" step="0.01"/></>}
         {(dialog==="batch"||dialog==="order"||dialog==="movement")&&<Field label="Quantity" name="quantity" type="number" defaultValue="1"/>}
         {dialog==="movement"&&<><label className="field">Batch<select name="batch_id" required defaultValue=""><option value="" disabled>Select batch</option>{data?.batches.map(b=><option key={b.id} value={b.id}>{b.medicine} · {b.batch_number}</option>)}</select></label><label className="field">Movement<select name="kind"><option value="out">Stock issued</option><option value="in">Stock received</option></select></label></>}
-        <button className="button primary submit" disabled={busy}><Check size={16}/> {busy?"Saving…":"Save record"}</button>
+        {dialog==="order"?<HoldConfirm busy={busy}>Create purchase order</HoldConfirm>:<ProgressButton busy={busy}>Save record</ProgressButton>}
       </form>}
     </div></div>}
     {fulfillment&&data&&<FulfillmentDialog task={fulfillment} medicines={data.medicines} orders={data.orders}

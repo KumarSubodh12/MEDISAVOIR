@@ -10,7 +10,7 @@ const Scene = dynamic(() => import("./cinematic-scene"), { ssr: false, loading: 
 const organs: OrganScene[] = ["heart", "lungs", "brain"];
 const titles = { heart: "Heart", lungs: "Lungs", brain: "Brain" };
 
-export default function WorkspaceAnatomy() {
+export default function WorkspaceAnatomy({reducedMotion=false}:{reducedMotion?:boolean}) {
   const [organ, setOrgan] = useState<OrganScene>("heart");
   const [playing, setPlaying] = useState(true);
   const [expanded, setExpanded] = useState(true);
@@ -22,10 +22,11 @@ export default function WorkspaceAnatomy() {
     return () => media.removeEventListener("change", update);
   }, []);
   useEffect(() => {
-    if (!expanded || !playing || reduced) return;
+    if (!expanded || !playing || reduced || reducedMotion) return;
     const timer = window.setTimeout(() => setOrgan(o => organs[(organs.indexOf(o)+1)%organs.length]), 8000);
     return () => window.clearTimeout(timer);
-  }, [organ, playing, expanded, reduced]);
+  }, [organ, playing, expanded, reduced, reducedMotion]);
+  const motionOff=reduced||reducedMotion;
   const choose = (o: OrganScene) => { setOrgan(o); setPlaying(false); };
   return <section className="wa-panel" aria-label="Anatomy visualizer">
     <div className="wa-header">
@@ -38,10 +39,10 @@ export default function WorkspaceAnatomy() {
       <div className="wa-details">
         <p>Explore anatomical studies in a rotating particle view.</p>
         <div className="wa-options">{organs.map(o => <button type="button" key={o} aria-pressed={organ === o} onClick={() => choose(o)}>{titles[o]}</button>)}</div>
-        {!reduced && <button type="button" className="wa-play" onClick={() => setPlaying(v => !v)}>{playing ? <CirclePause size={16}/> : <CirclePlay size={16}/>} {playing ? "Pause" : "Play sequence"}</button>}
+        {!motionOff && <button type="button" className="wa-play" onClick={() => setPlaying(v => !v)}>{playing ? <CirclePause size={16}/> : <CirclePlay size={16}/>} {playing ? "Pause" : "Play sequence"}</button>}
       </div>
       <div className="wa-stage">
-        {reduced ? <div className="wa-static">{titles[organ]} study</div> : <Scene scene={organ} playing={playing}/>}
+        {motionOff ? <div className="wa-static">{titles[organ]} study</div> : <Scene scene={organ} playing={playing}/>}
       </div>
     </div>}
   </section>;
