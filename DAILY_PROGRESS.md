@@ -155,18 +155,33 @@
 
 ## Monday, 28 December 2026
 
-### Repository activity
-- No commits dated 28 December were found in the default-branch history.
+*Work recorded on `daily-development`.*
+
+### Demand matching
+- Added medicine IDs to workspace movement records and used them to separate demand for medicines with identical display names.
+- Added backend and frontend coverage for ID-based matching.
+- Backend tests: 12 passed, 1 PostgreSQL test skipped locally. Frontend tests: 8 passed. TypeScript passed.
+
+### Development workspace
+- Created the `daily-development` branch in the same repository for ongoing work.
+- Documented the branch workflow and daily progress updates through 6 February 2027.
+- Verified `main` and `daily-development` currently point to the same starting commit. The live deployment was left untouched.
 
 ## Tuesday, 29 December 2026
 
-### Repository activity
-- No commits dated 29 December were found in the default-branch history.
+*Work recorded on `daily-development`.*
+
+### Expiry CSV export
+- Added a CSV download for expiry exposure buckets in Decision Lab.
+- Added a test for exported totals. Seven Decision Lab tests and TypeScript passed.
 
 ## Wednesday, 30 December 2026
 
-### Repository activity
-- No commits dated 30 December were found in the default-branch history.
+*Work recorded on `daily-development`.*
+
+### Batch explorer matching
+- Matched batch movements by medicine ID when available, with a name fallback for older records.
+- Added a duplicate-name and batch-number test. Eight Decision Lab tests and TypeScript passed. Node reported a module-type warning.
 
 ## Thursday, 31 December 2026
 
