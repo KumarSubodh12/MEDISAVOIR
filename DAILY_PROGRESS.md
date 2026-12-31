@@ -152,3 +152,11 @@
 - Added a free-demo container smoke test to GitHub Actions.
 - Local verification passed 12 backend tests. The PostgreSQL test was skipped locally.
 - Published the free Render demo at https://medisavoir-demo.onrender.com/ and verified the homepage and workspace API returned successfully.
+
+## Thursday, 31 December 2026
+
+### Main branch daily dry runs
+- Added the daily-dry-runs folder with a local test runner, instructions and dated reports.
+- Ran backend tests: 12 passed, 1 PostgreSQL test skipped because no test database was configured.
+- Frontend TypeScript passed and 7 Decision Lab and heart tests passed.
+- Saved the results in [the dated report](daily-dry-runs/reports/2026-12-31.md). Application and deployment configuration files were unchanged.
