@@ -4,6 +4,7 @@ import dynamic from "next/dynamic";
 import Link from "next/link";
 import { Activity, ArrowRight, BarChart3, Boxes, CalendarClock, ChevronRight, Sparkles, Truck } from "lucide-react";
 import BodyAtlas from "./body-atlas";
+import CinematicIntro from "./cinematic-intro";
 
 const Heart=dynamic(()=>import("./heart"),{ssr:false,loading:()=> <div className="landing-heart-loading"/>});
 const features=[
@@ -32,6 +33,7 @@ export default function Landing(){
         </nav>
         <Link href="/workspace" className="nav-cta">Open workspace <ArrowRight size={16}/></Link>
       </header>
+      <CinematicIntro/>
       <BodyAtlas/>
       <section id="product-intro" className="cinema-hero">
         <div className="cinema-copy">
