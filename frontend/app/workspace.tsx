@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import ForecastChart from "./forecast-chart";
+import WorkspaceAnatomy from "./workspace-anatomy";
 import DecisionLab from "./decision-lab";
 import FulfillmentDialog from "./fulfillment-dialog";
 import PlanningStudio from "./planning-studio";
@@ -296,6 +297,7 @@ export default function Workspace() {
                 {label:"Near expiry",value:data.metrics.near,sub:"Within 30 days",icon:CalendarClock,tone:"rose"}
               ].map(k=><div className="kpi-card" key={k.label}><div className="kpi-top"><span>{k.label}</span><div className={`kpi-icon ${k.tone}`}><k.icon size={19}/></div></div><strong>{k.value}</strong><small>{k.sub}</small></div>)}
             </div>
+            <WorkspaceAnatomy/>
             <div className="charts-grid">
               <section className="panel"><div className="panel-heading"><div><h3>Inventory movement</h3><p>Received and issued stock</p></div><select className="period" value={period} onChange={e=>setPeriod(Number(e.target.value))} aria-label="Movement period">{[3,6,12].map(p=><option key={p} value={p}>{p} months</option>)}</select></div>
                 <MovementChart data={data.monthly.slice(-period)}/>

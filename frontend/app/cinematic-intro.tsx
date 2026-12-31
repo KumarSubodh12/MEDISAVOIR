@@ -5,12 +5,21 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { Activity, ArrowDown, ArrowRight, CirclePause, CirclePlay, Crosshair } from "lucide-react";
 import "./cinematic-intro.css";
+import type { OrganScene } from "./organ-particles";
+
+type Scene = OrganScene | "capsule";
+const studies: { id: Scene; label: string; title: string; number: string }[] = [
+  { id: "heart", label: "Heart", title: "Listen to your heart.", number: "01" },
+  { id: "lungs", label: "Lungs", title: "Room to breathe.", number: "02" },
+  { id: "brain", label: "Brain", title: "A clearer mind.", number: "03" },
+  { id: "capsule", label: "Capsule", title: "Inside the capsule.", number: "04" }
+];
 
 const MotionScene = dynamic(() => import("./cinematic-scene"), { ssr: false,
   loading: () => <div className="ci-loading" aria-hidden="true" /> });
 
 export default function CinematicIntro() {
-  const [scene, setScene] = useState<"heart" | "capsule">("heart");
+  const [scene, setScene] = useState<Scene>("heart");
   const [playing, setPlaying] = useState(true);
   const [reduced, setReduced] = useState(false);
 
@@ -23,10 +32,11 @@ export default function CinematicIntro() {
   }, []);
   useEffect(() => {
     if (!playing || reduced) return;
-    const timer = window.setTimeout(() => setScene(s => s === "heart" ? "capsule" : "heart"), 10000);
+    const timer = window.setTimeout(() => setScene(s => studies[(studies.findIndex(item => item.id === s) + 1) % studies.length].id), 10000);
     return () => window.clearTimeout(timer);
   }, [playing, reduced, scene]);
 
+  const current = studies.find(item => item.id === scene)!;
   return <section className={"ci-hero ci-" + scene} aria-labelledby="ci-heading" data-playing={playing && !reduced ? "true" : "false"}>
     <div className="ci-grain" aria-hidden="true" />
     <div className="ci-orbit ci-orbit-one" aria-hidden="true" />
@@ -44,16 +54,17 @@ export default function CinematicIntro() {
       <div className="ci-stage">
         <div className="ci-stage-grid" aria-hidden="true" />
         <div className="ci-shadow" aria-hidden="true" />
-        {reduced ? <div className={"ci-still ci-still-" + scene} role="img" aria-label={scene === "heart" ? "Anatomical heart" : "Medicine capsule"} /> :
+        {reduced ? <div className={"ci-still ci-still-" + scene} role="img" aria-label={scene === "capsule" ? "Medicine capsule" : "Anatomical " + scene} /> :
           <MotionScene scene={scene} playing={playing}/>}
-        <div className="ci-stage-tag"><Crosshair size={14}/> {scene === "heart" ? "ANATOMICAL STUDY" : "CAPSULE STUDY"}</div>
-        <div className="ci-stage-caption"><Activity size={16}/><span>{scene === "heart" ? "01 / Heart visualization" : "02 / Medicine capsule"}</span></div>
+        <div className="ci-stage-tag"><Crosshair size={14}/> MÉDISAVOIR <span> / VISUAL LAB</span></div>
+        <div className="ci-stage-title" key={scene}><small>{current.number} / {current.label} study</small><strong>{current.title}</strong></div>
+        <div className="ci-stage-caption"><Activity size={16}/><span>{current.label} visualization</span></div>
       </div>
     </div>
     <div className="ci-controls">
       <div className="ci-tabs" aria-label="Visual scene">
-        <button type="button" aria-pressed={scene === "heart"} onClick={() => {setScene("heart"); setPlaying(false);}}>01 Heart</button>
-        <button type="button" aria-pressed={scene === "capsule"} onClick={() => {setScene("capsule"); setPlaying(false);}}>02 Capsule</button>
+        {studies.map(item => <button key={item.id} type="button" aria-pressed={scene === item.id}
+          onClick={() => {setScene(item.id); setPlaying(false);}}>{item.number} {item.label}</button>)}
       </div>
       {!reduced && <button className="ci-play" type="button" onClick={() => setPlaying(p => !p)} aria-label={playing ? "Pause scene animation" : "Play scene animation"}>
         {playing ? <CirclePause size={18}/> : <CirclePlay size={18}/>} {playing ? "Pause" : "Play"}

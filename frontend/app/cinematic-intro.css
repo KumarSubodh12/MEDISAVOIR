@@ -106,3 +106,21 @@
 @media (prefers-reduced-motion: reduce) {
   .ci-stage:before,.ci-stage:after { animation: none; }
 }
+.ci-stage-title {
+  position: absolute; z-index: 3; bottom: 0; left: 0; max-width: 43%;
+  padding: 13px 18px 17px 15px; border-radius: 0 20px 0 0;
+  color: var(--ci-ink); background: #fffaf4e8; pointer-events: none;
+  box-shadow: 0 -3px 20px #6d403313;
+  animation: ci-title-in .6s cubic-bezier(.2,.75,.2,1) both;
+}
+.ci-capsule .ci-stage-title { background: #f6fbffe8; }
+.ci-stage-title small { display: block; color: var(--ci-accent); font: 700 9px/1.2 Arial,sans-serif; letter-spacing: .09em; text-transform: uppercase; margin-bottom: 5px; }
+.ci-stage-title strong { display: block; font: 600 clamp(17px, 2.1vw, 34px)/1.03 Arial,sans-serif; letter-spacing: -.055em; }
+.ci-stage-tag span { opacity: .65; }
+@keyframes ci-title-in { from { opacity: 0; transform: translateY(9px); } to { opacity: 1; transform: translateY(0); } }
+@media (prefers-reduced-motion: reduce) { .ci-stage-title { animation: none; } }
+@media (max-width: 760px) {
+  .ci-stage-title { padding: 9px 11px 11px; }
+  .ci-stage-caption { font-size: 9px; padding: 6px; bottom: 9px; right: 9px; }
+  .ci-tabs button,.ci-play { padding: 7px 9px; font-size: 11px; }
+}
