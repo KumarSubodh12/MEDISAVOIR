@@ -225,3 +225,10 @@
 - Frontend TypeScript passed. Seven Decision Lab and heart tests passed.
 - TestClient emitted a deprecation warning and Node emitted module-type warnings.
 - Saved the results in the [dated report](daily-dry-runs/reports/2027-01-01.md).
+
+### Additional selected local tests
+
+- Ran three backend and three frontend tests on `main`. All six passed.
+- Covered partial receipts, analysis history, supplier lead-time planning, incoming stock, expiry windows and heartbeat timing.
+- TestClient deprecation and Node module-type warnings appeared. PostgreSQL integration was not run in this selection.
+- Saved the [selected test results](daily-dry-runs/reports/2027-01-01-selected.md) alongside the full dry-run report.
