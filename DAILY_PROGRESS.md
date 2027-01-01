@@ -217,3 +217,11 @@
 - Frontend TypeScript checks and the production build passed.
 - Reviewed the homepage, command center, expanding search, supplier order layout and purchase-order confirmation form in the local preview.
 - Published the interface and documentation changes to `main`. The Render homepage returned HTTP 200 and served the updated interface.
+
+## Friday, 1 January 2027
+
+### Local daily dry run
+- Backend: 12 passed, 1 PostgreSQL integration test skipped without a test database.
+- Frontend TypeScript passed. Seven Decision Lab and heart tests passed.
+- TestClient emitted a deprecation warning and Node emitted module-type warnings.
+- Saved the results in the [dated report](daily-dry-runs/reports/2027-01-01.md).
