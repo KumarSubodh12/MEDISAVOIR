@@ -182,3 +182,12 @@
 ### Batch history
 - Combined recent activity and 28-day analysis movements in Batch Explorer, deduplicated by movement ID and sorted newest first.
 - Added a history merge test. Nine Decision Lab tests and TypeScript passed. Node reported a module-type warning.
+
+## Friday, 1 January 2027
+
+### Selected local tests
+
+- Ran three existing backend tests and three frontend tests on `daily-development`. All six passed.
+- Covered partial receipts, analysis history, supplier lead-time planning, incoming stock, expiry windows and heartbeat timing.
+- TestClient deprecation and Node module-type warnings appeared. PostgreSQL integration and the full suite were not run.
+- Results are in [the selected test report](daily-dry-runs/reports/2027-01-01.md).
