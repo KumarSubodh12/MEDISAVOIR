@@ -191,3 +191,12 @@
 - Covered partial receipts, analysis history, supplier lead-time planning, incoming stock, expiry windows and heartbeat timing.
 - TestClient deprecation and Node module-type warnings appeared. PostgreSQL integration and the full suite were not run.
 - Results are in [the selected test report](daily-dry-runs/reports/2027-01-01.md).
+
+## Saturday, 2 January 2027
+
+### Selected local tests
+
+- Ran three backend and three frontend test cases on `daily-development`. All six passed.
+- Covered partial receipts, analysis history, supplier lead-time planning, incoming stock, expiry windows and demand history.
+- TestClient deprecation and Node module-type warnings appeared. PostgreSQL integration and the full suite were not run.
+- Results are in the [selected test report](daily-dry-runs/reports/2027-01-02-selected.md).
